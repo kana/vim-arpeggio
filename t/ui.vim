@@ -37,4 +37,25 @@ describe ':Arpeggio'
     normal olhs3
     Expect getline('.') ==# 'rhs1'
   end
+
+  it 'keeps a buffer-local chord scoped to that buffer until unmapped'
+    Arpeggioinoremap bk global
+    Arpeggioinoremap <buffer> zb local
+    normal obz
+    Expect getline('.') ==# 'local'
+
+    tabnew
+    normal obz
+    Expect getline('.') ==# 'bz'
+    tabclose!
+
+    Arpeggioiunmap <buffer> zb
+    normal obz
+    Expect getline('.') ==# 'bz'
+    normal ozb
+    Expect getline('.') ==# 'zb'
+    normal obk
+    Expect getline('.') ==# 'global'
+    Arpeggioiunmap bk
+  end
 end

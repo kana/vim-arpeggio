@@ -218,8 +218,8 @@ function! s:do_map(mode, options, remap_p, keys, rhs)  "{{{2
   endfor
 
   for combo in s:permutations(a:keys, len(a:keys))
-    execute printf('%smap <expr> <SID>work:%s  <SID>chord_success(%s)',
-    \              a:mode, combo, string(s:unescape_lhs(combo)))
+    execute printf('%smap <expr> %s <SID>work:%s  <SID>chord_success(%s)',
+    \              a:mode, opt_buffer, combo, string(s:unescape_lhs(combo)))
     execute printf('%s%smap %s <SID>success:%s  %s',
     \              a:mode,
     \              a:remap_p ? '' : 'nore',
@@ -234,10 +234,8 @@ endfunction
 
 
 function! s:do_unmap(mode, options, keys)  "{{{2
-  " FIXME: Mediate key mappings "<SID>work:" should be removed.
-  "        But they may be used by other arpeggio key mappings and it's hard
-  "        to determine whether a given mediate key mappng is still used or
-  "        not in fast and exact way.  So that they aren't removed currently.
+  " Keep partial <SID>work: mappings shared by other chords, but remove
+  " each complete chord together with the <SID>success: mapping it calls.
   let opt_buffer = a:options =~# 'b' ? '<buffer>' : ''
 
   for key in a:keys
@@ -246,6 +244,7 @@ function! s:do_unmap(mode, options, keys)  "{{{2
   endfor
 
   for combo in s:permutations(a:keys, len(a:keys))
+    silent! execute printf('%sunmap %s <SID>work:%s', a:mode, opt_buffer, combo)
     silent! execute printf('%sunmap %s <SID>success:%s',
     \                      a:mode,
     \                      s:to_map_arguments(a:options),
